@@ -29,10 +29,10 @@ const navLinks = [
   ];
   
   const counterItems = [
-    { value: 4, suffix: "+", label: "Years of Experience" },
-    { value: 40, suffix: "+", label: "Satisfied Clients" },
-    { value: 50, suffix: "+", label: "Completed Projects" },
-    { value: 90, suffix: "%", label: "Client Retention Rate" },
+    { value: 4, suffix: "+", label: "Years of Experience", desc: "Building enterprise apps since 2022" },
+    { value: 40, suffix: "+", label: "Satisfied Clients", desc: "Clients across 5 countries" },
+    { value: 50, suffix: "+", label: "Completed Projects", desc: "Shipped end to end" },
+    { value: 90, suffix: "%", label: "Client Retention Rate", desc: "Clients who come back" },
   ];
   
   const logoIconsList = [

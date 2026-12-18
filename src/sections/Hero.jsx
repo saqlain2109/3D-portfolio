@@ -1,8 +1,11 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { words } from '../constants'
 import Button from '../components/Button'
-import HeroExperience from '../components/HeroModels/HeroExperience'
 import CharacterExperience from '../components/HeroModels/CharacterExperience'
+import useLazyComponent from '../hooks/useLazyComponent'
+
+// The 3D room is heavy. Load it only when the visitor switches to room mode.
+const loadHeroExperience = () => import('../components/HeroModels/HeroExperience')
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import AnimatedCounter from '../components/AnimatedCounter'
@@ -11,6 +14,24 @@ import confetti from 'canvas-confetti'
 const Hero = () => {
   const [modelMode, setModelMode] = useState('character');
   const [theme, setTheme] = useState('cyberpunk');
+  const bgRef = useRef(null);
+  const rafRef = useRef(null);
+  const HeroExperience = useLazyComponent(loadHeroExperience, modelMode === 'room');
+
+  // Soft mouse parallax on the hero background graphic (desktop, motion allowed)
+  const handleHeroMouseMove = (e) => {
+    if (rafRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(hover: none)').matches) return;
+
+    const { clientX, clientY } = e;
+    rafRef.current = requestAnimationFrame(() => {
+      const x = (clientX / window.innerWidth - 0.5) * 18;
+      const y = (clientY / window.innerHeight - 0.5) * 18;
+      if (bgRef.current) bgRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      rafRef.current = null;
+    });
+  };
 
   const handleDownloadCV = () => {
     // Multi-stage confetti celebration
@@ -36,13 +57,6 @@ const Hero = () => {
       });
     }, 250);
 
-    // Provide CV or prompt contact
-    const contactSection = document.getElementById('contact');
-    if (contactSection) {
-      setTimeout(() => {
-        contactSection.scrollIntoView({ behavior: 'smooth' });
-      }, 800);
-    }
   };
 
   useGSAP(()=>{
@@ -60,10 +74,10 @@ const Hero = () => {
   })
 
   return (
-    <section id='hero' className='relative overflow-hidden bg-black min-h-screen flex flex-col justify-between pb-4 md:pb-6 xl:pb-8'>
+    <section id='hero' onMouseMove={handleHeroMouseMove} className='relative overflow-hidden bg-black min-h-screen flex flex-col justify-between pb-4 md:pb-6 xl:pb-8'>
       {/* Background Graphic */}
       <div className='absolute top-0 left-0 z-10 pointer-events-none'>
-        <img src="/images/bg.png" alt="background" />
+        <img ref={bgRef} src="/images/bg.png" alt="background" className='transition-transform duration-300 ease-out will-change-transform' />
       </div>
 
       {/* When character mode is active, full-bleed native GPU video backdrop */}
@@ -72,10 +86,14 @@ const Hero = () => {
       <div className='hero-layout relative z-20'>
         {/* Left Hero Content */}
         <header className='flex flex-col justify-center w-full xl:w-1/2 md:px-20 px-5 relative z-20 pt-2 sm:pt-6 xl:pt-0'>
-          <div className='flex flex-col gap-4 sm:gap-6 md:gap-7'>
+          <div className='flex flex-col gap-3 sm:gap-6 md:gap-7'>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <span className="hero-badge font-tech tracking-wider uppercase text-xs text-cyan-300 border border-cyan-500/25 bg-cyan-950/40 backdrop-blur-md shadow-[0_0_12px_rgba(6,182,212,0.15)]">
-                ✦ Available for Work
+                <span className="relative flex h-2 w-2" aria-hidden="true">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                </span>
+                Available for Work
               </span>
 
               {/* Model Mode Switcher Badge - Integrated cleanly without colliding with top navbar */}
@@ -129,19 +147,31 @@ const Hero = () => {
             </div>
 
             <p className='text-white/80 md:text-xl text-base relative z-10 pointer-events-auto max-w-xl leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]'>
-              Hi, I am <span className="font-calligraphy text-2xl md:text-3xl text-white font-bold tracking-wide underline decoration-cyan-400/60 decoration-wavy underline-offset-4">Saqlain</span>, a Creative Developer with a passion for building immersive 3D experiences, scalable web apps, and modern digital interfaces.
+              Hi, I am <span className="font-calligraphy text-2xl md:text-3xl text-white font-bold tracking-wide underline decoration-cyan-400/60 decoration-wavy underline-offset-4">Saqlain</span>, a Full Stack Developer with 4+ years of experience building scalable web apps, enterprise platforms and immersive 3D web experiences.
             </p>
             
             <div className='flex flex-wrap items-center gap-3.5 relative z-10'>
               <Button className="md:w-64 md:h-14 w-56 h-12" id='work' text='Explore My Work'/> 
               
-              <button
-                onClick={handleDownloadCV}
-                className="px-5 py-3 md:px-6 md:py-4 rounded-lg border border-cyan-500/40 bg-cyan-950/40 text-cyan-300 font-semibold uppercase tracking-wider text-xs md:text-sm hover:bg-cyan-500/25 hover:border-cyan-400 transition-all duration-300 backdrop-blur-md flex items-center gap-2 cursor-pointer group shadow-[0_0_15px_rgba(6,182,212,0.15)]"
-              >
-                <span>Get In Touch / CV</span>
-                <span className="group-hover:translate-x-1 transition-transform">→</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href="/Saqlain_Supariwala_CV.pdf"
+                  download="Saqlain_Supariwala_CV.pdf"
+                  onClick={handleDownloadCV}
+                  className="px-5 py-3 md:px-6 md:py-4 rounded-lg bg-cyan-500 text-black font-semibold uppercase tracking-wider text-xs md:text-sm hover:bg-cyan-400 transition-all duration-300 flex items-center gap-2 cursor-pointer group shadow-[0_0_15px_rgba(6,182,212,0.25)]"
+                >
+                  <span>Download CV</span>
+                  <span className="group-hover:translate-y-0.5 transition-transform">↓</span>
+                </a>
+
+                <a
+                  href="#contact"
+                  className="px-5 py-3 md:px-6 md:py-4 rounded-lg border border-cyan-500/40 bg-cyan-950/40 text-cyan-300 font-semibold uppercase tracking-wider text-xs md:text-sm hover:bg-cyan-500/25 hover:border-cyan-400 transition-all duration-300 backdrop-blur-md flex items-center gap-2 cursor-pointer group shadow-[0_0_15px_rgba(6,182,212,0.15)]"
+                >
+                  <span>Get In Touch</span>
+                  <span className="group-hover:translate-x-1 transition-transform">→</span>
+                </a>
+              </div>
             </div>
           </div>
         </header>
@@ -152,13 +182,17 @@ const Hero = () => {
         }`}>
           {modelMode === 'room' && (
             <div className='hero-3d-layout flex items-center justify-center'>
-              <HeroExperience theme={theme} />
+              {HeroExperience ? (
+                <HeroExperience theme={theme} />
+              ) : (
+                <div className='text-xs font-tech tracking-wider uppercase text-cyan-300/70 animate-pulse'>Loading 3D room…</div>
+              )}
             </div>
           )}
         </figure>
       </div>
 
-      <div className="relative z-20 w-full mt-auto pt-10 sm:pt-14 md:pt-16 xl:pt-20">
+      <div className="relative z-20 w-full mt-auto pt-6 sm:pt-14 md:pt-16 xl:pt-20">
         <AnimatedCounter />
       </div>
     </section>

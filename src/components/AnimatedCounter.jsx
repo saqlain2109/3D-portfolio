@@ -18,6 +18,11 @@ const AnimatedCounter = () => {
       const item = counterItems[index];
       if (!numberElement || !item) return;
 
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        numberElement.textContent = `${item.value}${item.suffix}`;
+        return;
+      }
+
       const countObj = { val: 0 };
       numberElement.textContent = `0${item.suffix}`;
 
@@ -53,6 +58,9 @@ const AnimatedCounter = () => {
               {item.value}{item.suffix}
             </div>
             <div className="text-white/70 text-xs md:text-sm xl:text-base font-medium">{item.label}</div>
+            {item.desc && (
+              <div className="text-white/40 text-[11px] md:text-xs mt-1 leading-snug">{item.desc}</div>
+            )}
           </div>
         ))}
       </div>

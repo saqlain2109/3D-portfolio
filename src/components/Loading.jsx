@@ -7,7 +7,48 @@ const Loading = ({ onComplete }) => {
   const elemRef = useRef(null);
   const whiteRef = useRef(null);
 
+  // Lock page scroll during the intro and start the page at the top afterwards
   useEffect(() => {
+    const html = document.documentElement;
+    const prevHtmlOverflow = html.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevScrollBehavior = html.style.scrollBehavior;
+
+    html.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    html.style.scrollBehavior = 'auto';
+
+    const blockScroll = (e) => e.preventDefault();
+    const scrollKeys = [' ', 'Spacebar', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+    const blockScrollKeys = (e) => {
+      if (scrollKeys.includes(e.key)) e.preventDefault();
+    };
+
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
+    window.addEventListener('wheel', blockScroll, { passive: false });
+    window.addEventListener('touchmove', blockScroll, { passive: false });
+    window.addEventListener('keydown', blockScrollKeys);
+
+    return () => {
+      window.removeEventListener('wheel', blockScroll);
+      window.removeEventListener('touchmove', blockScroll);
+      window.removeEventListener('keydown', blockScrollKeys);
+      html.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      html.style.scrollBehavior = prevScrollBehavior;
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    };
+  }, []);
+
+  useEffect(() => {
+    // Skip the intro animation for users who prefer reduced motion
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (onComplete) onComplete();
+      return;
+    }
+
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         onComplete: () => {
@@ -24,45 +65,45 @@ const Loading = ({ onComplete }) => {
       tl.to('.reveal-word', {
         y: 0,
         opacity: 1,
-        duration: 0.9,
-        stagger: 0.12,
+        duration: 0.55,
+        stagger: 0.07,
         ease: 'power3.out',
       })
-      // 3. Brief hold to admire typography
-      .to({}, { duration: 0.5 })
+      // 3. Brief hold
+      .to({}, { duration: 0.2 })
       // 4. Slide text up and out
       .to('.reveal-word', {
         y: -120,
         opacity: 0,
-        duration: 0.7,
-        stagger: 0.08,
+        duration: 0.45,
+        stagger: 0.05,
         ease: 'power3.in',
       })
-      // 5. Emerald curtain wipe (#elem)
+      // 5. Curtain wipe
       .to(elemRef.current, {
         height: '100%',
-        duration: 0.8,
+        duration: 0.55,
         ease: 'expo.inOut',
       }, '-=0.2')
       // 6. Main dark screen shrink
       .to(fsRef.current, {
         height: '0%',
-        duration: 0.8,
+        duration: 0.55,
         ease: 'expo.inOut',
-      }, '-=0.6')
-      // 7. Emerald curtain slides out to reveal the 3D portfolio
+      }, '-=0.45')
+      // 7. Curtain slides out to reveal the portfolio
       .to(elemRef.current, {
         yPercent: -100,
-        duration: 0.8,
+        duration: 0.55,
         ease: 'expo.inOut',
-      }, '-=0.4');
+      }, '-=0.35');
     }, containerRef);
 
     return () => ctx.revert();
   }, [onComplete]);
 
   return (
-    <div ref={containerRef} className="fixed inset-0 z-[9999] pointer-events-none select-none">
+    <div ref={containerRef} className="fixed inset-0 z-[9999] pointer-events-auto select-none">
       {/* Accent Cyan Transition Layer */}
       <div
         ref={elemRef}

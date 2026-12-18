@@ -4,6 +4,7 @@ const Button = ({ text = "Explore My Work", className = "", id = "work" }) => {
   return (
     <a 
       href={`#${id}`}
+      className={`${className} cta-wrapper`}
       onClick={(e)=>{
         e.preventDefault();
 
@@ -16,7 +17,6 @@ const Button = ({ text = "Explore My Work", className = "", id = "work" }) => {
           window.scrollTo({ top, behavior: 'smooth' });
         }
       }}
-      className={`${className} cta-wrapper`}
     >
       <div className='cta-button group'>
         <span className='text'>{text}</span>

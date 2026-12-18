@@ -89,6 +89,21 @@ const ShowcaseSection = () => {
   const cardsRef = useRef([]);
   const [showMore, setShowMore] = useState(false);
 
+  // Slight 3D tilt that follows the mouse on desktop only
+  const handleTilt = (e) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(hover: none)').matches) return;
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.transform = `perspective(900px) rotateY(${x * 4}deg) rotateX(${-y * 4}deg) translateY(-6px)`;
+  };
+
+  const handleTiltLeave = (e) => {
+    e.currentTarget.style.transform = '';
+  };
+
   useGSAP(() => {
     cardsRef.current.forEach((card, index) => {
       if (!card) return;
@@ -133,13 +148,16 @@ const ShowcaseSection = () => {
                 href={project.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="card-border rounded-2xl p-5 md:p-6 bg-black-100/80 backdrop-blur-md flex flex-col justify-between hover:border-cyan-500/50 hover:shadow-[0_0_30px_rgba(6,182,212,0.18)] transition-all duration-500 group hover:-translate-y-1.5 h-full overflow-hidden"
+                onMouseMove={handleTilt}
+                onMouseLeave={handleTiltLeave}
+                className="card-border rounded-2xl p-5 md:p-6 bg-black-100/80 backdrop-blur-md flex flex-col justify-between hover:border-cyan-500/50 hover:shadow-[0_0_30px_rgba(6,182,212,0.18)] transition-all duration-500 group hover:-translate-y-1.5 h-full overflow-hidden will-change-transform"
               >
                 <div>
                   <div className={`overflow-hidden rounded-xl h-64 md:h-72 lg:h-80 w-full relative ${project.imageBg} flex items-center justify-center p-2`}>
                     <img
                       src={project.image}
                       alt={project.title}
+                      loading="lazy"
                       className={`w-full h-full ${project.imageFit} rounded-lg transition-transform duration-700 ease-out group-hover:scale-105`}
                     />
                   </div>

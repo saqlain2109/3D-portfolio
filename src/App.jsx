@@ -11,11 +11,7 @@ import Contact from './sections/Contact.jsx'
 import Footer from './sections/Footer.jsx'
 import Loading from './components/Loading.jsx'
 import TerminalModal from './components/TerminalModal.jsx'
-import { useGLTF, useTexture } from '@react-three/drei'
-
-// Preload 3D room and texture immediately at startup so it loads instantly
-useGLTF.preload('/models/optimized-room.glb')
-useTexture.preload('/images/textures/mat1.png')
+import ScrollProgress from './components/ScrollProgress.jsx'
 
 const App = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -23,6 +19,7 @@ const App = () => {
   return (
     <>
       {isLoading && <Loading onComplete={() => setIsLoading(false)} />}
+      <ScrollProgress />
       <NavBar />
       <Hero />
       <ShowcaseSection />

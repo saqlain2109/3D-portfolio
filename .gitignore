@@ -48,3 +48,4 @@ dist-ssr
 *.sw?
 scratch/
 Travel expense(MERN)/
+/freebuff-sites-build/

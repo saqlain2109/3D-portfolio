@@ -15,6 +15,12 @@ const TerminalModal = () => {
     if (isOpen) {
       setTimeout(() => inputRef.current?.focus(), 100);
     }
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
   useEffect(() => {
@@ -99,13 +105,10 @@ I transform complex design concepts into high-performing, fluid websites.`,
       case 'exp':
         newHistory.push({
           type: 'output',
-          text: `💼 Work Experience (4 Years Total: 2022 - 2026):
-  • Senior Frontend Developer (Jan 2024 - 2026 Present)
-    - Architecting high-performance web apps, interactive 3D UI, and scalable Next.js systems.
-  • Full Stack Developer (Jun 2022 - Dec 2023)
-    - Built responsive frontend architectures, RESTful APIs, and modular component systems.
-  • Frontend & UI Developer (Jan 2022 - May 2022)
-    - Developed pixel-perfect, accessible user interfaces using React and modern JavaScript.`,
+          text: `💼 Work Experience:
+  • Full Stack Developer - Iqra Technology (2022 - Present)
+    - Delivered full stack, Joget and Power Platform projects for international clients.
+    - Architected IQone, an all-in-one enterprise CRM, ERP, BI and low-code platform.`,
         });
         break;
 
@@ -181,14 +184,14 @@ Scroll down to the Contact Section or drop an email!`,
       {/* Floating Launcher Button */}
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 left-6 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-black-100/90 border border-cyan-500/40 text-cyan-300 shadow-[0_0_15px_rgba(6,182,212,0.25)] backdrop-blur-md hover:scale-105 hover:border-cyan-400 transition-all duration-300 group"
+        className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40 flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-full bg-black-100/90 border border-cyan-500/40 text-cyan-300 shadow-[0_0_15px_rgba(6,182,212,0.25)] backdrop-blur-md hover:scale-105 hover:border-cyan-400 transition-all duration-300 group"
         aria-label="Open Developer Terminal"
       >
         <span className="relative flex h-2.5 w-2.5">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
           <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-500"></span>
         </span>
-        <span className="font-mono text-xs font-semibold tracking-wide">
+        <span className="font-mono text-xs font-semibold tracking-wide hidden sm:inline">
           &gt;_ Dev Terminal
         </span>
       </button>

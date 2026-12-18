@@ -1,42 +1,66 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import TitleHeader from '../components/TitleHeader'
 import { techStackIcons } from '../constants'
-import TechIcon from '../components/Models/TechLogos/TechIcon'
+import useLazyComponent from '../hooks/useLazyComponent'
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+gsap.registerPlugin(ScrollTrigger);
+
+// Load the 3D viewers (Three.js) only when this section is near the screen
+const loadTechIcon = () => import('../components/Models/TechLogos/TechIcon');
 
 const TechStack = () => {
-     // Animate the tech cards in the skills section
+  const sectionRef = useRef(null);
+  const [inView, setInView] = useState(false);
+  const TechIcon = useLazyComponent(loadTechIcon, inView);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    if (!('IntersectionObserver' in window)) {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   useGSAP(() => {
-    // This animation is triggered when the user scrolls to the #skills wrapper
-    // The animation starts when the top of the wrapper is at the center of the screen
-    // The animation is staggered, meaning each card will animate in sequence
-    // The animation ease is set to "power2.inOut", which is a slow-in fast-out ease
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
     gsap.fromTo(
       ".tech-card",
       {
-        // Initial values
-        y: 50, // Move the cards down by 50px
-        opacity: 0, // Set the opacity to 0
+        y: 50,
+        opacity: 0,
       },
       {
-        // Final values
-        y: 0, // Move the cards back to the top
-        opacity: 1, // Set the opacity to 1
-        duration: 1, // Duration of the animation
-        ease: "power2.inOut", // Ease of the animation
-        stagger: 0.2, // Stagger the animation by 0.2 seconds
+        y: 0,
+        opacity: 1,
+        duration: 1,
+        ease: "power2.inOut",
+        stagger: 0.2,
         scrollTrigger: {
-          trigger: "#skills", // Trigger the animation when the user scrolls to the #skills wrapper
-          start: "top center", // Start the animation when the top of the wrapper is at the center of the screen
+          trigger: "#skills",
+          start: "top center",
         },
       }
     );
   });
 
   return (
-    <div id='skills' className='flex-center section-padding'>
+    <div id='skills' ref={sectionRef} className='flex-center section-padding'>
         <div className='w-full h-full md:px-10 px-5'>
             <TitleHeader title= "My Preferred Tech Stack"
             sub="🤝 The skills I bring to the Table"
@@ -44,11 +68,17 @@ const TechStack = () => {
 
             <div className='tech-grid'>
                {techStackIcons.map((icon) =>(
-                <div key={icon.name} className='card-border tech-card overflow-hidden group xl:rounded-full rounded-lg'>
+                <div key={icon.name} className='card-border tech-card overflow-hidden group xl:rounded-full rounded-lg hover:border-cyan-500/40 transition-all duration-500 hover:-translate-y-1'>
                     <div className='tech-card-animation-bg'/>
                     <div className='tech-card-content'>
-                        <div className='tech-icon-wrapper'>
-                            <TechIcon model={icon} />
+                        <div className='tech-icon-wrapper transition-transform duration-500 group-hover:scale-105'>
+                            {TechIcon ? (
+                              <TechIcon model={icon} />
+                            ) : (
+                              <div className='w-full h-full flex items-center justify-center'>
+                                <img src={icon.imgPath} alt={icon.name} className='size-20 object-contain' loading='lazy' />
+                              </div>
+                            )}
                         </div>
 
                         <div className='padding-x w-full'>
@@ -56,12 +86,9 @@ const TechStack = () => {
                         </div>
                     </div>
                 </div>
-               ))} 
+               ))}
             </div>
-
-
         </div>
-      
     </div>
   )
 }

@@ -12,10 +12,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'three-vendor': ['three', '@react-three/fiber', '@react-three/drei'],
-          'gsap-vendor': ['gsap', '@gsap/react'],
-        }
+        // Let Rollup split the lazy 3D parts into chunks that load on demand
+        hoistTransitiveImports: false,
       }
     }
   }

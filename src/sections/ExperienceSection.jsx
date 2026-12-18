@@ -64,8 +64,8 @@ const Experience = () => {
           title="Professional Work Experience"
           sub="💼 4 Years Journey (2022 – 2026)"
         />
-        <div className="mt-32 relative">
-          <div className="relative z-50 xl:space-y-32 space-y-10">
+        <div className="mt-16 md:mt-28 xl:mt-32 relative">
+          <div className="relative z-50 xl:space-y-32 space-y-8 md:space-y-10">
             {expCards.map((card) => (
               <div key={card.title} className="exp-card-wrapper">
                 <div className="xl:w-2/6">
@@ -86,7 +86,7 @@ const Experience = () => {
                         <img src={card.logoPath} alt="logo" />
                       </div>
                       <div>
-                        <h3 className="font-display font-bold text-3xl text-white">{card.title}</h3>
+                        <h3 className="font-display font-bold text-2xl md:text-3xl text-white">{card.title}</h3>
                         <p className="my-4 text-cyan-300/80 font-tech text-sm tracking-wider">
                           🗓️&nbsp;{card.date}
                         </p>
@@ -96,7 +96,7 @@ const Experience = () => {
                         <ul className="list-disc ms-5 mt-5 flex flex-col gap-5 text-white-50">
                           {card.responsibilities.map(
                             (responsibility, index) => (
-                              <li key={index} className="text-lg">
+                              <li key={index} className="text-base md:text-lg">
                                 {responsibility}
                               </li>
                             )

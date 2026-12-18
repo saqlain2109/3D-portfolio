@@ -1,10 +1,18 @@
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import TitleHeader from "../components/TitleHeader";
-import ContactExperience from '../components/ContactExperience'
+import Reveal from '../components/Reveal';
 import emailjs from '@emailjs/browser';
+import confetti from 'canvas-confetti';
+import useLazyComponent from '../hooks/useLazyComponent';
+
+// Load the 3D contact scene only when the visitor scrolls near it
+const loadContactExperience = () => import('../components/ContactExperience');
 
 const Contact = () => {
     const formRef = useRef(null);
+    const sceneRef = useRef(null);
+    const [showScene, setShowScene] = useState(false);
+    const ContactExperience = useLazyComponent(loadContactExperience, showScene);
     const [loading, setLoading] = useState(false);
     const [status, setStatus] = useState({ message: '', type: '' });
     const [formData, setFormData] = useState({
@@ -13,6 +21,26 @@ const Contact = () => {
       message: "",
     });
   
+    useEffect(() => {
+      const el = sceneRef.current;
+      if (!el) return;
+      if (!('IntersectionObserver' in window)) {
+        setShowScene(true);
+        return;
+      }
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            setShowScene(true);
+            observer.disconnect();
+          }
+        },
+        { rootMargin: '300px 0px' }
+      );
+      observer.observe(el);
+      return () => observer.disconnect();
+    }, []);
+
     const handleChange = (e) => {
       const { name, value } = e.target;
       setFormData({ ...formData, [name]: value });
@@ -34,6 +62,15 @@ const Contact = () => {
         
         setStatus({ message: 'Thank you! Your message has been sent successfully.', type: 'success' });
         setFormData({ name: '', email: '', message: '' });
+
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          confetti({
+            particleCount: 60,
+            spread: 65,
+            origin: { y: 0.7 },
+            colors: ['#38bdf8', '#818cf8', '#22d3ee'],
+          });
+        }
       } catch (error) {
         console.error('EmailJs Error:', error);
         setStatus({ message: 'Something went wrong. Please try again or reach out directly via LinkedIn/Email.', type: 'error' });
@@ -54,8 +91,8 @@ const Contact = () => {
             </p>
 
             <div className="mt-16 grid-12-cols">
-                <div className='xl:col-span-7'>
-                    <div className='flex-center card-border rounded-xl p-6 md:p-10'>
+                <Reveal className='xl:col-span-7'>
+                    <div className='flex-center card-border rounded-xl p-6 md:p-10 hover:border-cyan-500/30 transition-colors duration-500'>
                     <form onSubmit={handleSubmit} ref={formRef} className='w-full flex flex-col gap-6'>
                         <div>
                             <label htmlFor="name" className="font-tech text-xs tracking-wider uppercase text-cyan-300/80 mb-1 block">Name</label>
@@ -104,22 +141,30 @@ const Contact = () => {
                         <div>
                             <button type='submit' disabled={loading} className='w-full cursor-pointer h-14'>
                                 <div className='cta-button group'>
-                                    <p className='text'>{loading ? 'Sending...' : 'Send Message'}</p>
+                                    <p className='text'>{loading ? 'Sending...' : status.type === 'success' ? 'Message Sent ✓' : 'Send Message'}</p>
                                     <div className='arrow-wrapper'>
-                                        <img src="/images/arrow-down.svg" alt="arrow" />
+                                        {loading ? (
+                                          <span className='size-4 rounded-full border-2 border-black/30 border-t-black animate-spin' aria-hidden="true" />
+                                        ) : (
+                                          <img src="/images/arrow-down.svg" alt="arrow" />
+                                        )}
                                     </div>
                                 </div>
                             </button>
                         </div>
                     </form>
                     </div>
-                </div>
+                </Reveal>
 
-                <div className='xl:col-span-5 min-h-96'>
-                    <div className='w-full h-full min-h-[400px] hover:cursor-grab rounded-3xl overflow-hidden card-border' >
-                        <ContactExperience />
+                <Reveal delay={0.15} className='xl:col-span-5 min-h-96'>
+                    <div ref={sceneRef} className='w-full h-full min-h-[400px] hover:cursor-grab rounded-3xl overflow-hidden card-border' >
+                        {ContactExperience ? (
+                          <ContactExperience />
+                        ) : (
+                          <div className='w-full h-full min-h-[400px] flex items-center justify-center text-xs font-tech tracking-wider uppercase text-cyan-300/60'>Loading 3D scene…</div>
+                        )}
                     </div>
-                </div>
+                </Reveal>
             </div>
 
         </div>

@@ -1,16 +1,33 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { socialImgs } from '../constants'
 import AnimatedSignature from '../components/AnimatedSignature'
 
+const policies = {
+  terms: {
+    title: 'Terms & Conditions',
+    body: 'This portfolio is provided for information only. All project details, logos and case studies are shown to present the work of Saqlain Supariwala. You may not copy or reuse the content, code or 3D assets without written permission.',
+  },
+  privacy: {
+    title: 'Privacy Policy',
+    body: 'This site does not use analytics or tracking cookies. If you send a message through the contact form, your name, email and message are used only to reply to you. They are not sold or shared with anyone else.',
+  },
+  cookies: {
+    title: 'Cookie Policy',
+    body: 'This site does not set its own cookies. Third-party services used for fonts and the 3D viewer may load assets from their own servers, but no personal data is stored by this site.',
+  },
+}
+
 const Footer = () => {
+  const [openPolicy, setOpenPolicy] = useState(null);
+
   return (
     <footer className='footer'>
       <div className='footer-container'>
-        {/* Left Section - Terms & Conditions */}
+        {/* Left Section - Policies */}
         <div className='flex flex-col gap-2'>
-          <p className='text-white-50'>Terms & Conditions</p>
-          <p className='text-blue-50 text-sm'>Privacy Policy</p>
-          <p className='text-blue-50 text-sm'>Cookie Policy</p>
+          <button type='button' onClick={() => setOpenPolicy('terms')} className='text-white-50 text-center md:text-start hover:text-cyan-300 transition-colors cursor-pointer'>Terms & Conditions</button>
+          <button type='button' onClick={() => setOpenPolicy('privacy')} className='text-blue-50 text-sm text-center md:text-start hover:text-cyan-300 transition-colors cursor-pointer'>Privacy Policy</button>
+          <button type='button' onClick={() => setOpenPolicy('cookies')} className='text-blue-50 text-sm text-center md:text-start hover:text-cyan-300 transition-colors cursor-pointer'>Cookie Policy</button>
         </div>
 
         {/* Center Section - Social Media Links */}
@@ -38,6 +55,31 @@ const Footer = () => {
           <p className='text-blue-50 text-xs font-tech tracking-wider uppercase'>All rights reserved</p>
         </div>
       </div>
+
+      {openPolicy && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          onClick={() => setOpenPolicy(null)}
+        >
+          <div
+            className="w-full max-w-md bg-zinc-950 border border-cyan-500/30 rounded-xl p-6 shadow-[0_0_30px_rgba(6,182,212,0.2)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-display text-lg font-bold text-white">{policies[openPolicy].title}</h3>
+              <button
+                type="button"
+                onClick={() => setOpenPolicy(null)}
+                aria-label="Close"
+                className="text-zinc-400 hover:text-white text-xl leading-none cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
+            <p className="text-blue-50 text-sm leading-relaxed">{policies[openPolicy].body}</p>
+          </div>
+        </div>
+      )}
     </footer>
   )
 }
